@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#166534">
+<title>টিম বাজার হিসাব</title>
+<style>
+:root{--green:#166534;--green2:#15803d;--bg:#f3f6f4;--card:#fff;--text:#17211b;--muted:#647067;--line:#e1e8e3;--red:#b91c1c;--amber:#a16207}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#14532d,#15803d);color:white;padding:22px 16px 18px;border-radius:0 0 22px 22px}
+.wrap{max-width:850px;margin:auto;padding:0 14px}h1{font-size:24px;margin:0 0 5px}header p{margin:0;opacity:.9;font-size:14px}
+main{padding:16px 0 40px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 2px 8px #1231}
+.stat small{color:var(--muted);display:block;font-size:13px}.stat strong{display:block;font-size:21px;margin-top:4px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:0 0 14px;padding-bottom:3px}.tab{border:1px solid var(--line);border-radius:999px;background:white;padding:10px 13px;white-space:nowrap;font-weight:650;color:#344238}.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.panel{margin-bottom:14px}.panel h2{font-size:18px;margin:0 0 12px}.hint{font-size:13px;color:var(--muted);line-height:1.55}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label{font-size:13px;color:#47534a;display:block;margin-bottom:5px}input,select,textarea{width:100%;font:inherit;border:1px solid #cfd9d1;border-radius:10px;padding:11px;background:#fff;color:var(--text)}textarea{grid-column:1/-1;min-height:70px;resize:vertical}.full{grid-column:1/-1}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 13px;font-weight:700}.primary{background:var(--green);color:white}.secondary{background:#e8f2eb;color:var(--green)}.danger{background:#fee2e2;color:var(--red)}.warn{background:#fef3c7;color:#854d0e}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px;background:#fff}.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.item strong{display:block}.amount{font-size:18px;font-weight:800;white-space:nowrap}.meta{font-size:13px;color:var(--muted);margin-top:5px;white-space:pre-wrap}.pill{display:inline-block;font-size:11px;border-radius:99px;padding:4px 8px;background:#fef3c7;color:#854d0e;margin-top:6px}.pill.ok{background:#dcfce7;color:#166534}.pill.no{background:#fee2e2;color:#991b1b}.empty{color:var(--muted);text-align:center;padding:20px 5px}.hidden{display:none!important}.note{background:#fff7ed;border:1px solid #fed7aa;padding:11px;border-radius:11px;font-size:13px;color:#9a3412;margin-bottom:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat strong{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>🛒 টিম বাজার হিসাব</h1><p>বাজার • অনুমোদন • দেনা-পাওনা</p></div></header>
+<main class="wrap">
+<div class="note">ডেমো সংস্করণ: এই ডিভাইসে হিসাব সংরক্ষণ হয়। টিমের সবার ফোনে একই হিসাব দেখাতে অনলাইন ডেটাবেস সংযোগ করতে হবে।</div>
+<section class="stats">
+ <div class="stat"><small>অনুমোদিত বাজার খরচ</small><strong id="totalSpent">৳০</strong></div>
+ <div class="stat"><small>অনুমোদনের অপেক্ষায়</small><strong id="pendingCount">০টি</strong></div>
+ <div class="stat"><small>আমার পাওনা</small><strong id="receivable">৳০</strong></div>
+ <div class="stat"><small>আমার দেনা</small><strong id="payable">৳০</strong></div>
+</section>
+<nav class="tabs">
+ <button class="tab active" data-tab="market">বাজারের হিসাব</button>
+ <button class="tab" data-tab="approval">অনুমোদন</button>
+ <button class="tab" data-tab="ledger">দেনা-পাওনা</button>
+ <button class="tab" data-tab="settings">অ্যাডমিন</button>
+</nav>
+<section id="market" class="page">
+ <div class="panel">
+  <h2>নতুন বাজারের হিসাব জমা দিন</h2>
+  <form id="marketForm">
+   <div><label>বাজার করেছেন কে?</label><input name="person" required placeholder="সদস্যের নাম"></div>
+   <div><label>বাজারের তারিখ</label><input name="date" type="date" required></div>
+   <div><label>মোট টাকা (৳)</label><input name="amount" type="number" min="0.01" step="0.01" required placeholder="যেমন 250"></div>
+   <div><label>বাজারের ধরন</label><select name="category"><option>খাবার</option><option>সবজি</option><option>মাংস/মাছ</option><option>অন্যান্য</option></select></div>
+   <textarea name="details" placeholder="কী কী কিনেছেন? (ঐচ্ছিক)"></textarea>
+   <button class="primary full" type="submit">অনুমোদনের জন্য জমা দিন</button>
+  </form>
+  <p class="hint">জমা দেওয়া হিসাব প্রথমে Pending থাকবে। অ্যাডমিন অনুমোদন না করা পর্যন্ত মোট বাজার খরচে যোগ হবে না।</p>
+ </div>
+ <div class="panel"><h2>সাম্প্রতিক বাজারের হিসাব</h2><div id="marketList"></div></div>
+</section>
+<section id="approval" class="page hidden">
+ <div class="panel"><h2>টাকার হিসাব অনুমোদন</h2><p class="hint">শুধু অ্যাডমিনের অনুমোদনের পর হিসাব চূড়ান্ত হবে। এই ডেমোতে অ্যাডমিন ট্যাব থেকে অনুমোদন মোড চালু করতে হবে।</p><div id="approvalList"></div></div>
+</section>
+<section id="ledger" class="page hidden">
+ <div class="panel">
+  <h2>দেনা-পাওনা যোগ করুন</h2>
+  <form id="ledgerForm">
+   <div><label>কার হিসাব?</label><input name="person" required placeholder="সদস্যের নাম"></div>
+   <div><label>হিসাবের ধরন</label><select name="type"><option value="receive">আমার কাছে পাবে / আমি পাব</option><option value="pay">আমি তাকে দেব</option></select></div>
+   <div><label>টাকার পরিমাণ (৳)</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+   <div><label>তারিখ</label><input name="date" type="date" required></div>
+   <textarea name="reason" placeholder="কারণ / বিবরণ (ঐচ্ছিক)"></textarea>
+   <button class="primary full" type="submit">অনুমোদনের জন্য জমা দিন</button>
+  </form>
+ </div>
+ <div class="panel"><h2>দেনা-পাওনার তালিকা</h2><div id="ledgerList"></div></div>
+</section>
+<section id="settings" class="page hidden">
+ <div class="panel">
+  <h2>অ্যাডমিন নিয়ন্ত্রণ</h2>
+  <p class="hint">ডেমো PIN দিয়ে অনুমোদন মোড চালু করা যায়। প্রকাশিত অনলাইন অ্যাপে নিরাপদ লগইন ও সার্ভার-সাইড অনুমতি লাগবে।</p>
+  <label>অ্যাডমিন PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="ডেমো PIN: 2468">
+  <div class="actions"><button class="primary" id="loginBtn">অ্যাডমিন মোড চালু</button><button class="secondary" id="logoutBtn">লগআউট</button></div>
+  <p id="adminState" class="hint">অ্যাডমিন মোড বন্ধ।</p>
+ </div>
+ <div class="panel"><h2>ডেটা</h2><p class="hint">এই ডেমো ডেটা শুধু এই ব্রাউজারে রাখা হয়। ডেটা মুছে ফেললে এই ডিভাইসের হিসাবও মুছে যাবে।</p><button class="danger" id="clearBtn">সব ডেমো হিসাব মুছুন</button></div>
+</section>
+<footer>টিম বাজার হিসাব • প্রাথমিক ডেমো</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const today=new Date().toISOString().slice(0,10);
+document.querySelectorAll('input[type=date]').forEach(x=>x.value=today);
+let admin=false;
+let data={markets:[],ledger:[]};
+try{data=JSON.parse(localStorage.getItem('teamBazarData'))||data}catch(e){}
+const money=n=>'৳'+Number(n||0).toLocaleString('bn-BD',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem('teamBazarData',JSON.stringify(data));render()}
+function pill(status){return status==='approved'?'<span class="pill ok">অনুমোদিত</span>':status==='rejected'?'<span class="pill no">বাতিল</span>':'<span class="pill">অনুমোদনের অপেক্ষায়</span>'}
+function render(){
+ const spent=data.markets.filter(x=>x.status==='approved').reduce((s,x)=>s+Number(x.amount),0);
+ $('#totalSpent').textContent=money(spent);
+ $('#pendingCount').textContent=data.markets.filter(x=>x.status==='pending').length+data.ledger.filter(x=>x.status==='pending').length+'টি';
+ $('#receivable').textContent=money(data.ledger.filter(x=>x.status==='approved'&&x.type==='receive').reduce((s,x)=>s+Number(x.amount)-Number(x.paid||0),0));
+ $('#payable').textContent=money(data.ledger.filter(x=>x.status==='approved'&&x.type==='pay').reduce((s,x)=>s+Number(x.amount)-Number(x.paid||0),0));
+ const marketHTML=x=>`<div class="item"><div class="itemtop"><div><strong>${esc(x.person)} — ${esc(x.category||'বাজার')}</strong><div class="meta">${esc(x.date)}${x.details?' • '+esc(x.details):''}</div>${pill(x.status)}</div><div class="amount">${money(x.amount)}</div></div>${x.status==='approved'&&admin?`<div class="actions"><button class="danger" onclick="removeItem('markets','${x.id}')">মুছুন</button></div>`:''}</div>`;
+ $('#marketList').innerHTML=data.markets.length?data.markets.slice().reverse().map(marketHTML).join(''):'<div class="empty">এখনও কোনো বাজারের হিসাব নেই।</div>';
+ const pendingMarkets=data.markets.filter(x=>x.status==='pending').map(x=>`<div class="item"><div class="itemtop"><div><strong>${esc(x.person)} — ${esc(x.category||'বাজার')}</strong><div class="meta">${esc(x.date)} • ${esc(x.details||'বিবরণ নেই')}</div></div><div class="amount">${money(x.amount)}</div></div>${admin?`<div class="actions"><button class="primary" onclick="decide('markets','${x.id}','approved')">অনুমোদন</button><button class="danger" onclick="decide('markets','${x.id}','rejected')">বাতিল</button></div>`:''}</div>`);
+ const pendingLedger=data.ledger.filter(x=>x.status==='pending').map(x=>`<div class="item"><div class="itemtop"><div><strong>${esc(x.person)} — ${x.type==='receive'?'আমার পাওনা':'আমার দেনা'}</strong><div class="meta">${esc(x.date)} • ${esc(x.reason||'বিবরণ নেই')}</div></div><div class="amount">${money(x.amount)}</div></div>${admin?`<div class="actions"><button class="primary" onclick="decide('ledger','${x.id}','approved')">অনুমোদন</button><button class="danger" onclick="decide('ledger','${x.id}','rejected')">বাতিল</button></div>`:''}</div>`);
+ $('#approvalList').innerHTML=(pendingMarkets.length||pendingLedger.length)?'<h3>বাজার</h3>'+pendingMarkets.join('')+'<h3>দেনা-পাওনা</h3>'+pendingLedger.join(''):'<div class="empty">নতুন কোনো হিসাব অনুমোদনের অপেক্ষায় নেই।</div>';
+ $('#ledgerList').innerHTML=data.ledger.length?data.ledger.slice().reverse().map(x=>`<div class="item"><div class="itemtop"><div><strong>${esc(x.person)} — ${x.type==='receive'?'আমার পাওনা':'আমার দেনা'}</strong><div class="meta">${esc(x.date)} • ${esc(x.reason||'বিবরণ নেই')}</div>${pill(x.status)}${x.status==='approved'?`<div class="meta">পরিশোধ হয়েছে: ${money(x.paid||0)} / ${money(x.amount)}</div>`:''}</div><div class="amount">${money(x.amount)}</div></div>${admin&&x.status==='approved'?`<div class="actions"><button class="secondary" onclick="payPart('${x.id}')">পরিশোধ যোগ</button><button class="danger" onclick="removeItem('ledger','${x.id}')">মুছুন</button></div>`:''}</div>`).join(''):'<div class="empty">এখনও কোনো দেনা-পাওনার হিসাব নেই।</div>';
+ $('#adminState').textContent=admin?'অ্যাডমিন মোড চালু আছে।':'অ্যাডমিন মোড বন্ধ।';
+}
+$$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(t=>t.classList.toggle('active',t===b));$$('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab))});
+$('#marketForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);data.markets.push({id:crypto.randomUUID(),person:f.get('person').trim(),date:f.get('date'),amount:Number(f.get('amount')),category:f.get('category'),details:f.get('details').trim(),status:'pending'});e.target.reset();e.target.querySelector('[name=date]').value=today;save();alert('হিসাব জমা হয়েছে। অ্যাডমিন অনুমোদন করলে মোট হিসাবে যোগ হবে।')};
+$('#ledgerForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);data.ledger.push({id:crypto.randomUUID(),person:f.get('person').trim(),type:f.get('type'),date:f.get('date'),amount:Number(f.get('amount')),reason:f.get('reason').trim(),paid:0,status:'pending'});e.target.reset();e.target.querySelector('[name=date]').value=today;save();alert('দেনা-পাওনার হিসাব জমা হয়েছে। অ্যাডমিন অনুমোদনের অপেক্ষায় আছে।')};
+$('#loginBtn').onclick=()=>{if($('#pin').value==='2468'){admin=true;render();alert('ডেমো অ্যাডমিন মোড চালু হয়েছে।')}else alert('PIN সঠিক নয়। ডেমো PIN হলো 2468।')};
+$('#logoutBtn').onclick=()=>{admin=false;$('#pin').value='';render()};
+window.decide=(type,id,status)=>{if(!admin){alert('শুধু অ্যাডমিন অনুমোদন করতে পারবেন।');return}const x=data[type].find(x=>x.id===id);if(x){x.status=status;save()}};
+window.removeItem=(type,id)=>{if(!admin)return;if(confirm('এই হিসাবটি মুছে ফেলবেন?')){data[type]=data[type].filter(x=>x.id!==id);save()}};
+window.payPart=id=>{if(!admin)return;const x=data.ledger.find(x=>x.id===id);if(!x)return;const left=Number(x.amount)-Number(x.paid||0);const amt=Number(prompt('কত টাকা পরিশোধ হয়েছে? বাকি '+money(left),String(left)));if(amt>0&&amt<=left){x.paid=Number(x.paid||0)+amt;save()}else if(!Number.isNaN(amt))alert('টাকার পরিমাণ যাচাই করুন।')};
+$('#clearBtn').onclick=()=>{if(admin&&confirm('সব ডেমো হিসাব স্থায়ীভাবে মুছে ফেলবেন?')){data={markets:[],ledger:[]};save()}else if(!admin)alert('এই কাজের জন্য অ্যাডমিন মোড চালু করুন।')};
+render();
+</script>
+</body></html>
